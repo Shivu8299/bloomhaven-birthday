@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Bloomhaven Studio</title>
+    <style>
+      @font-face {
+        font-family: Town;
+        src: url(fonts/sans.woff2);
+      }
+      @font-face {
+        font-family: Title;
+        src: url(fonts/playfair-display-latin-wght-normal.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #ffeddd;
+        font:
+          16px/1.55 Town,
+          Arial,
+          sans-serif;
+        background: radial-gradient(1100px 680px at 88% -200px, #80385277, transparent), #20182b;
+        color-scheme: dark;
+      }
+      main {
+        max-width: 980px;
+        padding: 30px clamp(18px, 4vw, 50px) 144px;
+        margin: auto;
+      }
+      h1,
+      h2 {
+        font-family: Title, Georgia, serif;
+        font-weight: 540;
+        margin: 0;
+        line-height: 1.18;
+      }
+      h1 {
+        font-size: clamp(36px, 6vw, 68px);
+        letter-spacing: -0.04em;
+        margin: 12px 0;
+      }
+      h2 {
+        font-size: 29px;
+        letter-spacing: -0.025em;
+      }
+      small,
+      .tag {
+        color: #f4b692;
+        letter-spacing: 0.16em;
+        font-size: 13px;
+        font-weight: 650;
+        text-transform: uppercase;
+      }
+      p {
+        margin: 9px 0 18px;
+        color: #d9c4d0;
+      }
+      section {
+        border-top: 1px solid #f6d6ce33;
+        padding: 24px 0;
+      }
+      label {
+        font-size: 15px;
+        color: #ffdccb;
+        display: block;
+      }
+      input,
+      textarea,
+      button {
+        font: inherit;
+      }
+      input:not([type='file']),
+      textarea {
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid #f3b69e42;
+        width: 100%;
+        background: #38263e;
+        color: #ffeedc;
+        margin: 5px 0 11px;
+        font-size: 16px;
+      }
+      textarea {
+        resize: vertical;
+      }
+      input:focus,
+      textarea:focus,
+      button:focus-visible {
+        outline: 2px solid #ffbd9b;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .slot {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1.2fr);
+        align-items: center;
+        gap: 12px;
+        margin-top: 6px;
+      }
+      .slot.song {
+        grid-template-columns: 36px minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .slot > span {
+        font-size: 16px;
+        color: #f1b399;
+      }
+      .slot input:not([type='file']) {
+        margin: 0;
+        min-height: 42px;
+        padding: 9px 12px;
+      }
+      input[type='file'] {
+        width: 100%;
+        min-width: 0;
+        color: #d7c2cb;
+        font-size: 14px;
+        text-overflow: ellipsis;
+      }
+      button,
+      ::file-selector-button {
+        cursor: pointer;
+        color: #ffe8d6;
+        background: #47304a;
+        border: 1px solid #fabc993f;
+        padding: 10px 16px;
+        border-radius: 18px;
+        font:
+          600 15px Town,
+          sans-serif;
+      }
+      ::file-selector-button {
+        font-size: 14px;
+        border-radius: 9px;
+        padding: 11px;
+        margin-right: 9px;
+      }
+      button:not(:disabled):hover,
+      ::file-selector-button:hover {
+        filter: brightness(1.18);
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      details {
+        margin-top: 16px;
+      }
+      summary {
+        cursor: pointer;
+        color: #f8ba9c;
+      }
+      details p {
+        font-size: 15px;
+      }
+      a {
+        color: #ffd5b9;
+      }
+      footer {
+        position: fixed;
+        inset: auto 0 0;
+        background: #271c31f5;
+        padding: 14px max(16px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-bottom));
+        box-shadow: 0 0 22px #180f22aa;
+        border-top: 1px solid #ffdfc12b;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 890px;
+        margin: auto;
+        flex-wrap: wrap;
+      }
+      .bar button {
+        min-height: 46px;
+        border-radius: 30px;
+      }
+      .bar #make {
+        background: #ffbf9d;
+        color: #351e2f;
+      }
+      #status {
+        font-size: 14px;
+        color: #eed3dd;
+        flex: 1;
+        min-width: 150px;
+      }
+      #overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 3;
+        background: #261b2e;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      #exit {
+        position: absolute;
+        top: 3px;
+        right: 44%;
+        background: #1e1129de;
+        font-size: 13px;
+        font-weight: 500;
+        border-radius: 22px;
+        padding: 5px 12px;
+      }
+      @media (max-width: 660px) {
+        .two {
+          display: block;
+        }
+        .slot,
+        .slot.song {
+          grid-template-columns: 27px 1fr;
+          gap: 8px;
+          margin: 12px 0 18px;
+        }
+        .slot input {
+          grid-column: 2;
+        }
+        .slot > span {
+          grid-row: 1;
+        }
+        .two input,
+        .slot input {
+          width: 100%;
+        }
+        #status {
+          flex-basis: 100%;
+        }
+        .bar button {
+          flex: 1;
+          padding: 8px 10px;
+          white-space: nowrap;
+        }
+        .bar {
+          gap: 7px;
+        }
+        main {
+          padding-bottom: 200px;
+        }
+      }
+      @media (max-height: 470px) and (orientation: landscape) {
+        footer {
+          padding: 5px 16px;
+        }
+        .bar button {
+          min-height: 36px;
+          padding: 6px 16px;
+        }
+        main {
+          padding-bottom: 100px;
+        }
+        #exit {
+          right: auto;
+          left: 50%;
+          transform: translateX(-50%);
+          white-space: nowrap;
+        }
+      }
+    </style>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main>
+      <div class="tag">✿ &nbsp; Bloomhaven studio</div>
+      <h1>Make the evening yours</h1>
+      <p>
+        Make your own copy of <a href="./">the game</a>. Your files stay in this browser. Preview your changes
+        and save a ZIP before leaving. This page cannot change the live game.
+      </p>
+      <section>
+        <div class="two">
+          <label>Birthday name<input id="name" maxlength="32" required /></label
+          ><label>From<input id="from" maxlength="36" required /></label>
+        </div>
+        <label>Message after the bouquet<textarea id="msg" rows="2" maxlength="200"></textarea></label>
+      </section>
+      <section>
+        <h2>Memory Museum</h2>
+        <p>
+          Select up to ten photos. On Android, choose Drive in the file picker if available. A chosen file
+          takes priority over a pasted link. Empty frames keep the sample artwork.
+        </p>
+        <div id="photos"></div>
+      </section>
+      <section>
+        <h2>Vinyl Library</h2>
+        <p>Give each turntable a song title. Choose MP3 files for the widest support.</p>
+        <div id="tracks"></div>
+      </section>
+      <section>
+        <h2>Afterglow DJ</h2>
+        <p>The game includes a fixed dance track. The settings above have no effect on the stage playlist.</p>
+        <details>
+          <summary>Set a custom DJ playlist for your copy</summary>
+          <p>
+            To use a different fixed set, choose the audio files together from your phone or your signed-in
+            Drive picker. This replaces the stage set only in your exported game. Use audio files, in filename
+            order. Leave this empty to keep the original stage music.
+          </p>
+          <input
+            type="file"
+            accept=".mp3,.m4a,.ogg,.wav,.flac,audio/*"
+            id="dj"
+            multiple
+            aria-label="Fixed DJ file selection"
+          />
+        </details>
+      </section>
+      <section>
+        <h2>Using Google Drive</h2>
+        <p>
+          For a private folder, pick the individual files on your device. Pasted file links depend on the host
+          allowing browser access. A blocked link falls back to a sample. The exported game and its files can
+          be viewed by visitors if you publish it publicly.
+        </p>
+        <p>
+          Only use songs and pictures you can share. File links load from their hosts when you preview. For
+          the most reliable version, use the file picker.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <div class="bar">
+        <span id="status" role="status">Ready to play the sample</span
+        ><button id="preview">Play preview</button><button id="make">Save GitHub ZIP</button>
+      </div>
+    </footer>
+    <div id="overlay" hidden>
+      <iframe id="demo" title="Game preview" allow="autoplay; fullscreen"></iframe
+      ><button id="exit">Close preview</button>
+    </div>
+    <script src="config.js"></script>
+    <script src="stage.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        cfg = window.BIRTHDAY;
+      $('name').value = cfg.name;
+      $('from').value = cfg.from;
+      $('msg').value = cfg.message;
+      for (let photos of [true, false])
+        for (let i = 0; i < (photos ? 10 : 5); i++) {
+          let parent = photos ? $('photos') : $('tracks'),
+            id = (photos ? 'p' : 's') + i;
+          let wrap = document.createElement('div');
+          wrap.className = 'slot' + (photos ? '' : ' song');
+          let accept = photos ? 'image/jpeg,image/png,image/webp' : '.mp3,.m4a,.wav,.ogg,.flac,audio/*';
+          let desc = (photos ? 'Photo ' : 'Song ') + (i + 1);
+          wrap.innerHTML =
+            '<span>' +
+            String(i + 1).padStart(2, '0') +
+            '</span>' +
+            (photos ? '' : '<input aria-label="Song title ' + (i + 1) + '" id="t' + i + '" maxlength="38">') +
+            '<input type="file" accept="' +
+            accept +
+            '" id="' +
+            id +
+            'f" aria-label="' +
+            desc +
+            ' file"><input type="url" placeholder="or paste a file link" aria-label="' +
+            desc +
+            ' link" id="' +
+            id +
+            'u">';
+          parent.append(wrap);
+          if (!photos) $('t' + i).value = cfg.songs[i].title;
+        }
+      const enc = (s) => new TextEncoder().encode(s),
+        dec = (b) => new TextDecoder().decode(b);
+      let base,
+        active = [];
+      const paths = [
+        'config.js',
+        'engine/raster.js',
+        'engine/raster.ts',
+        'engine/render.js',
+        'fonts/dm-sans-LICENSE.txt',
+        'fonts/great-vibes-LICENSE.txt',
+        'fonts/playfair-display-LICENSE.txt',
+        'fonts/playfair-display-latin-wght-italic.woff2',
+        'fonts/playfair-display-latin-wght-normal.woff2',
+        'fonts/sans.woff2',
+        'index.html',
+        'src/art.js',
+        'src/audio.js',
+        'src/character.js',
+        'src/city.js',
+        'src/effects.js',
+        'src/game.js',
+        'src/life.js',
+        'src/shops.js',
+        'stage.js',
+        'style.css',
+      ];
+      // Load only the public, static source files. No form data is sent.
+      async function loadGame() {
+        const source = { '.nojekyll': new Uint8Array() };
+        const required = [...paths, ...window.STAGE_FILES.filter((p) => /^media\/dj\/[\w .-]+$/i.test(p))];
+        await Promise.all(
+          required.map(async (path) => {
+            const result = await fetch(path, { cache: 'no-cache' });
+            if (!result.ok) throw Error('Could not load ' + path + '. Check your connection.');
+            source[path] = new Uint8Array(await result.arrayBuffer());
+          }),
+        );
+        return source;
+      }
+      // Store entries without recompression so that MP3 and JPEG bytes are preserved.
+      function gameZip(files) {
+        const table = Uint32Array.from({ length: 256 }, (_, c) => {
+          for (let bit = 0; bit < 8; bit++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+          return c >>> 0;
+        });
+        let local = [],
+          directory = [],
+          offset = 0,
+          length = 0;
+        const date = new Date(),
+          stamp = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+        for (const [path, data] of Object.entries(files)) {
+          const name = enc(path),
+            part = new DataView(new ArrayBuffer(30)),
+            central = new DataView(new ArrayBuffer(46));
+          let crc = 0xffffffff;
+          for (let j = 0; j < data.length; j++) crc = table[(crc ^ data[j]) & 255] ^ (crc >>> 8);
+          crc = (crc ^ 0xffffffff) >>> 0;
+          part.setUint32(0, 0x04034b50, true);
+          part.setUint16(4, 20, true);
+          part.setUint16(6, 2048, true);
+          part.setUint16(12, stamp, true);
+          part.setUint32(14, crc, true);
+          part.setUint32(18, data.length, true);
+          part.setUint32(22, data.length, true);
+          part.setUint16(26, name.length, true);
+          central.setUint32(0, 0x02014b50, true);
+          central.setUint16(4, 20, true);
+          new Uint8Array(central.buffer).set(new Uint8Array(part.buffer, 4), 6);
+          central.setUint32(42, offset, true);
+          local.push(part.buffer, name, data);
+          directory.push(central.buffer, name);
+          offset += 30 + name.length + data.length;
+          length += 46 + name.length;
+        }
+        const end = new DataView(new ArrayBuffer(22)),
+          n = directory.length / 2;
+        end.setUint32(0, 0x06054b50, true);
+        end.setUint16(8, n, true);
+        end.setUint16(10, n, true);
+        end.setUint32(12, length, true);
+        end.setUint32(16, offset, true);
+        return new Blob([...local, ...directory, end.buffer], { type: 'application/zip' });
+      }
+
+      const direct = (value, folder = false) => {
+        let s = value.trim();
+        if (!s) return '';
+        if (!/^https:\/\//i.test(s)) throw Error('Please paste a full HTTPS link or choose a file.');
+        let parsed = new URL(s);
+        if (parsed.username || parsed.password) throw Error('Links cannot include credentials.');
+        if (!folder && parsed.pathname.includes('/folders/'))
+          throw Error(
+            'Use an individual file link in each slot. Choose the individual files in your file picker.',
+          );
+        return s;
+      };
+      async function collect() {
+        if (!base) base = await loadGame();
+        const files = { ...base },
+          out = JSON.parse(JSON.stringify(cfg));
+        out.name = $('name').value.trim() || cfg.name;
+        out.from = $('from').value.trim() || cfg.from;
+        out.message = $('msg').value.trim();
+        out.photoFolder = out.songFolder = '';
+        const put = async (file, dir, i, photo) => {
+          if (file.size > 24 * 1024 * 1024)
+            throw Error('Choose a smaller file than ' + file.name + ' for a browser upload.');
+          const ext = file.name.split('.').pop().toLowerCase();
+          if (!(photo ? ['jpg', 'jpeg', 'png', 'webp'] : ['mp3', 'ogg', 'm4a', 'wav', 'flac']).includes(ext))
+            throw Error('Unsupported file. Choose JPG, PNG, WebP, MP3, WAV, FLAC, OGG or M4A.');
+          const path = 'media/' + dir + '/custom-' + String(i + 1).padStart(2, '0') + '.' + ext;
+          files[path] = new Uint8Array(await file.arrayBuffer());
+          return path;
+        };
+        for (let photo of [true, false])
+          for (let i = 0; i < (photo ? 10 : 5); i++) {
+            let id = (photo ? 'p' : 's') + i,
+              f = $(id + 'f').files[0];
+            let src = f ? await put(f, photo ? 'photos' : 'songs', i, photo) : direct($(id + 'u').value);
+            if (photo) out.photos[i] = src;
+            else out.songs[i] = { title: $('t' + i).value.trim() || cfg.songs[i].title, src };
+          }
+        files['config.js'] = enc(
+          '// Birthday details, ten photo links, five songs and the café menu. Edit the quoted values.\nwindow.BIRTHDAY = ' +
+            JSON.stringify(out, null, 2) +
+            ';\n',
+        );
+        const dj = Array.from($('dj').files).sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { numeric: true }),
+        );
+        if (dj.length) {
+          for (let path of Object.keys(files)) if (path.startsWith('media/dj/')) delete files[path];
+          let list = [];
+          for (let i = 0; i < dj.length; i++) list.push(await put(dj[i], 'dj', i, false));
+          files['stage.js'] = enc('window.STAGE_FILES = ' + JSON.stringify(list, null, 2) + ';\n');
+        }
+        return { files, out };
+      }
+      const type = {
+        js: 'text/javascript',
+        png: 'image/png',
+        jpg: 'image/jpeg',
+        jpeg: 'image/jpeg',
+        webp: 'image/webp',
+        woff2: 'font/woff2',
+        mp3: 'audio/mpeg',
+        wav: 'audio/wav',
+        m4a: 'audio/mp4',
+        ogg: 'audio/ogg',
+        flac: 'audio/flac',
+      };
+      function link(data, mime) {
+        let u = URL.createObjectURL(new Blob([data], { type: mime }));
+        active.push(u);
+        return u;
+      }
+      function openPreview(files) {
+        let urls = {};
+        for (let [path, data] of Object.entries(files)) {
+          let mime = type[path.split('.').pop()];
+          if (mime && mime !== 'text/javascript') urls[path] = link(data, mime);
+        }
+        let src = dec(files['index.html']),
+          css = dec(files['style.css']).replace(/url\(([^)]+)\)/g, (a, b) =>
+            urls[b] ? 'url(' + urls[b] + ')' : a,
+          );
+        src = src.replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>');
+        src = src.replace(/<script src="([^"]+)"[^>]*>/g, (a, file) => {
+          let js = dec(files[file]);
+          if (file === 'config.js') js += '\nwindow.BLOB_FILES=' + JSON.stringify(urls) + ';';
+          return '<script src="' + link(js, 'text/javascript') + '">';
+        });
+        $('overlay').hidden = false;
+        $('demo').srcdoc = src;
+      }
+      async function run(save) {
+        $('preview').disabled = $('make').disabled = true;
+        $('status').textContent = 'Preparing the game…';
+        try {
+          const { files, out } = await collect();
+          if (save) {
+            const archive = gameZip(files),
+              link = document.createElement('a');
+            link.href = URL.createObjectURL(archive);
+            link.download = 'Bloomhaven-Custom.zip';
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+            $('status').textContent = 'ZIP ready. Extract it to publish your copy.';
+          } else {
+            openPreview(files);
+            $('status').textContent = 'Preview ready. Save your ZIP to keep changes.';
+          }
+        } catch (e) {
+          $('status').textContent = e.message;
+        } finally {
+          $('preview').disabled = $('make').disabled = false;
+        }
+      }
+      $('exit').onclick = () => {
+        $('demo').removeAttribute('srcdoc');
+        $('demo').src = 'about:blank';
+        $('overlay').hidden = true;
+        active.forEach((u) => URL.revokeObjectURL(u));
+        active = [];
+      };
+      $('preview').onclick = () => run(false);
+      $('make').onclick = () => run(true);
+    </script>
+  </body>
+</html>
