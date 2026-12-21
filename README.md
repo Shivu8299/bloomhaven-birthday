@@ -1,5 +1,5 @@
 # bloomhaven-birthday
-A third-person birthday adventure through a blossom-lined city, with music, a wish fountain and a bouquet finale.
+A third-person birthday adventure through a blossom-lined city, with music, a wish fountain and a bouquet you can carry around town.
 
 [Play Bloomhaven](https://shivu8299.github.io/bloomhaven-birthday/)
 
@@ -20,24 +20,29 @@ Tap **City map** to travel to any stop. Walk through the doors or use the gold *
 | Café Amour | Order a dish, wait for service and take three bites or sips. |
 | Afterglow DJ | Walk toward the music and dance with the crowd. |
 | Fountain Square | Make a wish and watch the fireworks. |
-| Fleur & Stem | Choose three to five flowers and wrap the bouquet to see the ending. |
+| Fleur & Stem | Choose three to five flower types and wrap your bouquet. Keep it while exploring, or rewrap it to change the flowers. |
 
 ## Personalize a copy
 
 [Open Bloomhaven Studio](https://shivu8299.github.io/bloomhaven-birthday/studio.html) to customize a copy on a phone. Fill in the name and message, choose your files, then select **Play preview**. Use **Close preview → Save GitHub ZIP** to download the game with your edits. Extract the ZIP before uploading the files. The editor keeps selections on your device. It cannot publish or change this site.
 
-Edit [config.js](config.js) and keep the quotes, commas and brackets. Every file and link you add to this public repository can be viewed by anyone. Use only media you can share publicly.
+### Change the birthday name
 
-| Field | Edit |
-| --- | --- |
-| `name`, `from`, `message` | Birthday name, sender and closing line |
-| `photos` | Ten individual image links or relative paths such as `media/photos/01.jpg` |
-| `songs` | Five records, each with a `title` and a `src` such as `media/songs/01.mp3` |
-| `menu` | Dish, in-game price and food model |
+Open [pic/name.js](pic/name.js), replace the name inside the quotes and commit the change to `main`. This one file controls the title, flower shop and fireworks greeting. Reload the game when GitHub Pages finishes publishing.
 
-For Google Drive, paste an individual shared file link such as `https://drive.google.com/file/d/FILE_ID/view` inside a photo slot or song's `src`. Some links require sign-in or block playback. For reliable playback, upload the files alongside the game and use their relative paths. Folder fields are for the separate offline importer only. Blank slots use the original paintings and browser-generated music.
+### Replace media
 
-The stage playlist is independent. [stage.js](stage.js) controls the fixed DJ set. It uses an original instrumental loop by default. To supply a playlist, add your audio files to `media/dj/` and set `window.STAGE_FILES` to an array of paths in play order. Changing the five library songs leaves this playlist intact.
+| Folder | What goes there | Where to change the order |
+| --- | --- | --- |
+| [pic](pic/) | Museum photos and [name.js](pic/name.js) | `photos` in [config.js](config.js) |
+| [song](song/) | Five music players | `songs` in [config.js](config.js) |
+| [dj](dj/) | Fixed set of seven stage tracks | [stage.js](stage.js) |
+
+Keep the same paths and capitalization when replacing files. If a filename changes, update its path in the matching list. The stage plays the audio stream of each MP4 and cycles independently of the five library songs. Changing the music in Studio keeps the DJ playlist.
+
+Frame 1 starts with a sample painting. The file received as `image (1).jpg` contained a redirect, so its contents are preserved as plain text in `pic/image-01-link.txt`. To use your photo, upload a valid image as `pic/01.jpg` and set the first entry of `photos` to `"pic/01.jpg"`. You can also choose **Photo 1** in Studio and download your own ZIP.
+
+For Google Drive, paste one shared file link in the matching slot. Some links require sign-in or block playback. Upload a local copy for reliable playback. The site and repository are public. Use only pictures and music you can share publicly.
 
 ## Run locally
 

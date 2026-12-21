@@ -6,7 +6,7 @@
 }
 @font-face {
   font-family: Hand;
-  src: local("Great Vibes"), local("Brush Script MT"), url(fonts/playfair-display-latin-wght-italic.woff2);
+  src: local('Great Vibes'), local('Brush Script MT'), url(fonts/playfair-display-latin-wght-italic.woff2);
   font-display: swap;
 }
 @font-face {
@@ -675,30 +675,6 @@ h2 {
 #dishName {
   text-align: center;
 }
-#sheet.finish {
-  align-self: end;
-  background: #281832d9;
-  text-align: center;
-  padding: 16px 24px;
-}
-.finish h2 {
-  padding: 0 !important;
-  font-size: 1.6rem;
-}
-#sheet.finish #eyebrow {
-  margin: 0;
-}
-#modal.ending {
-  backdrop-filter: none;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-}
-#modal.ending #body p {
-  margin-bottom: 4px;
-}
-#modal.ending .row {
-  margin-top: 8px;
-}
 #error {
   position: absolute;
   inset: 0;
@@ -830,14 +806,6 @@ h2 {
   }
   .row {
     margin-top: 9px;
-  }
-  #sheet.finish {
-    padding: 8px 16px;
-    width: min(760px, 96vw);
-  }
-  #sheet.finish h2 {
-    font-size: 1.3rem;
-    margin-bottom: 4px;
   }
   #toast {
     top: 24%;

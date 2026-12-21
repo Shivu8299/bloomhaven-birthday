@@ -1,4 +1,10 @@
-// Permanent DJ set. An empty list plays the built-in instrumental dance theme.
-// To supply a set, put local tracks in media/dj and list the paths here in order.
-// Example: window.STAGE_FILES = ["media/dj/01.mp3", "media/dj/02.mp3"]
-window.STAGE_FILES = [];
+// Fixed DJ set. MP4s are played as audio, separate from the five library turntables.
+window.STAGE_FILES = [
+  "dj/dj2.mp4",
+  "dj/dj4.mp4",
+  "dj/dj5.mp4",
+  "dj/dj6.mp4",
+  "dj/dj7.mp4",
+  "dj/dj8.mp4",
+  "dj/dj9.mp4"
+];

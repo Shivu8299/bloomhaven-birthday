@@ -155,11 +155,59 @@ function garment(cx, cz, rows, col, n = 12, fold = 0) {
     prev = ring;
   }
 }
-function hero(x, z, rot, id, mode = 'idle', phase = 0, motion = 0, altitude = 0, jump = 0) {
+// All points use the same local transform as the avatar and its right wrist.
+function drawBouquet(wrist, ids, sway) {
+  const [x, y, z] = wrist;
+  const point = (u, v, w) => [x + u + v * (-0.33 + sway), y + v, z + w + v * 0.11];
+  const wrapA = point(0, 0.047, 0),
+    wrapB = point(0, 0.232, 0);
+  for (let i = -1; i <= 1; i++) tube(point(i * 0.015, -0.133, 0.012 * i), wrapA, 0.01, '456c45', 5);
+  // Cream paper, scalloped edge and a bow that can be seen from behind.
+  tube(wrapA, wrapB, 0.043, 'dc966b', 10, 0.172);
+  tube(point(0, 0.077, 0), point(0, 0.249, 0), 0.051, 'ffe4b5', 10, 0.164);
+  tube(point(0, 0.052, 0), point(0, 0.091, 0), 0.062, 'b52f51', 10, 0.078);
+  for (const dir of [-1, 1]) {
+    const knot = point(0, 0.072, 0.069 * dir);
+    for (let side of [-1, 1]) {
+      ball(...point(0.05 * side, 0.078, 0.077 * dir), 0.053, 0.036, 0.017, 'ed536b', 6, 3);
+      tube(knot, point(side * 0.058, -0.027, dir * 0.08), 0.015, 'c73e57', 4, 0.009);
+    }
+    ball(...knot, 0.027, 0.03, 0.027, 'ffae79', 6, 3);
+  }
+  for (let i = 0; i < 10; i++) {
+    let a = (i * TAU) / 10,
+      edge = point(0.203 * cos(a), 0.27 + 0.042 * (i % 2), 0.176 * sin(a));
+    tube(point(0.095 * cos(a), 0.207, 0.084 * sin(a)), edge, 0.033, i % 2 ? '59804a' : '759954', 5, 0.002);
+  }
+  for (let i = 0; i < 10; i++) {
+    let a = i < 7 ? (i * TAU) / 7 : ((i - 7) * TAU) / 3 + 0.35,
+      radius = i < 7 ? 0.146 : 0.061;
+    let center = point(cos(a) * radius, (i < 7 ? 0.298 : 0.382) + 0.018 * sin(a * 3), radius * sin(a));
+    const [cx, cy, cz] = center,
+      [, petal, heart] = flowerList[ids[i % ids.length]];
+    tube(wrapA, center, 0.009, '527841', 4);
+    for (let j = 0; j < 6; j++) {
+      const ang = (j * TAU) / 6 + i * 0.31;
+      ball(
+        cx + 0.042 * cos(ang),
+        cy + 0.036 * sin(ang),
+        cz + 0.027 * sin(ang),
+        0.038,
+        0.041,
+        0.034,
+        petal,
+        5,
+        3,
+      );
+    }
+    ball(cx, cy + 0.013, cz - 0.025, 0.034, 0.033, 0.038, heart, 6, 3);
+    ball(cx, cy + 0.039, cz + 0.025, 0.026, 0.022, 0.028, heart, 5, 3);
+  }
+}
+function hero(x, z, rot, id, mode = 'idle', phase = 0, motion = 0, altitude = 0, jump = 0, flowers = null) {
   const fem = id === 1,
     seatPose = mode === 'sit',
-    dance = mode === 'dance',
-    meet = mode === 'give' || mode === 'receive';
+    dance = mode === 'dance';
   const skin = fem ? 'e1a27c' : 'bc7b59',
     hair = fem ? '37212d' : '281c26',
     jacket = fem ? 'c45e6c' : '386469',
@@ -343,9 +391,16 @@ function hero(x, z, rot, id, mode = 'idle', phase = 0, motion = 0, altitude = 0,
       elbow = [lean + j * 0.453, 1.182 + h + 0.363 * u, 0.07];
       wrist = [lean + j * (0.41 + sin(time * 5) * 0.085), 1.383 + h + 0.446 * u, 0.146];
     }
-    if (meet && j === (mode === 'give' ? 1 : -1)) {
-      elbow = [j * 0.271, 1.112 + h, 0.168];
-      wrist = [j * 0.209, 1.017, 0.444];
+    const carrying = j === -1 && flowers?.length;
+    if (carrying) {
+      const lift = dance ? 0.17 + 0.11 * sin(time * 3.12) : jump * 0.1,
+        side = dance ? 0.055 * cos(time * 3.12) : 0.025 * swing;
+      elbow = [lean - 0.308 - side, 1.108 + h + lift * 0.47, 0.028 + 0.037 * swing];
+      wrist = [
+        lean - 0.39 - side,
+        1.046 + h + lift + 0.022 * swing,
+        0.266 + 0.062 * swing + (seatPose ? 0.052 : 0),
+      ];
     }
     let sh = [lean + j * (fem ? 0.17 : 0.197), 1.375 + h, 0],
       cuff = elbow.map((a, k) => lerp(a, wrist[k], 0.84));
@@ -354,7 +409,8 @@ function hero(x, z, rot, id, mode = 'idle', phase = 0, motion = 0, altitude = 0,
     ball(...elbow, 0.081, 0.084, 0.076, jacket, 7, 4);
     tube(elbow, cuff, 0.082, jacket, 8, 0.061);
     tube(cuff, wrist, 0.066, hem, 7, 0.051);
-    ball(...wrist, 0.053, 0.077, 0.047, skin, 7, 5);
+    if (carrying) drawBouquet(wrist, flowers, 0.054 * swing + 0.024 * sin(time * 3.1));
+    ball(...wrist, 0.053, carrying ? 0.063 : 0.077, 0.047, skin, 7, 5);
   }
   ball(lean, head - 0.032, 0.15, 0.016, 0.025, 0.019, skin, 7, 4);
   place();
@@ -371,6 +427,7 @@ function drawPlayer() {
     walking,
     hop,
     jumpPose,
+    heldFlowers,
   );
 }
 function selectionCamera(dt) {

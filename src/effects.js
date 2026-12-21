@@ -7,13 +7,7 @@ let scene = null,
   flare = 0,
   spent = -1,
   thrown = false,
-  landed = false,
-  chosen = [],
-  endingShown = false;
-const bouquetPeople = [
-  { s: 1, face: 'c68462', hair: '342330', shirt: '455979', phase: 0, long: false },
-  { s: 0.96, face: 'de9976', hair: '30202e', shirt: 'd86a78', phase: 2, long: true },
-];
+  landed = false;
 function atmosphere() {
   let shop = inShop(cam.x, cam.z);
   ink.save();
@@ -55,30 +49,23 @@ function atmosphere() {
   }
   ink.restore();
 }
-function startScene(kind) {
+function startWish() {
   closePanel();
   releaseControls();
   returnCam = { ...cam };
-  scene = kind;
+  scene = 'wish';
   sceneT = 0;
   spent = -1;
   landed = false;
   thrown = false;
-  endingShown = false;
   bursts.length = 0;
   $('hud').hidden = $('tools').hidden = true;
   $('cinema').hidden = false;
   $('greeting').style.opacity = 0;
-  $('skip').hidden = kind !== 'wish';
+  $('skip').hidden = false;
   $('toast').hidden = true;
-  if (kind === 'wish') {
-    mark(4);
-    chime();
-  } else {
-    mark(3);
-    chime();
-    stopSong();
-  }
+  mark(4);
+  chime();
 }
 function stopScene() {
   Object.assign(cam, returnCam);
@@ -89,7 +76,6 @@ function stopScene() {
   closePanel();
   $('hud').hidden = $('tools').hidden = false;
   $('cinema').hidden = true;
-  $('modal').classList.remove('ending');
   dancing = false;
 }
 function sceneCamera(dt) {
@@ -160,59 +146,28 @@ function sceneCamera(dt) {
       toast('Your wish is in the stars.');
       return;
     }
-  } else {
-    let k = ease(clamp(t / 2.1));
-    Object.assign(cam, { x: 0.3 * (1 - k), y: 1.35, z: 8.45 - 0.54 * k, yaw: 0, pitch: -0.17, fov: 1.06 });
-    for (let j of [-1, 1]) {
-      hero(
-        j * (0.434 + (1 - k) * 0.91),
-        5.04,
-        j * -0.54,
-        j === 1 ? 1 : 0,
-        k < 0.94 ? 'walk' : j > 0 ? 'receive' : 'give',
-        t * 7,
-        1 - k,
-      );
-    }
-    let ids = chosen.length ? chosen : [0, 1, 2];
-    place(0, 5.27);
-    for (let j = 0; j < 10; j++) {
-      let a = (TAU * j) / 10,
-        x = 0.208 * sin(a),
-        z = 0.1 * cos(a);
-      tube([0, 0.83, 0.03], [x, 1.24, z], 0.016, '609267', 5);
-      flower(x, 1.09 + sin(2 * a) * 0.054, z, ids[j % ids.length], 0.48);
-    }
-    cyl(0, 1.02, 0.02, 0.062, 0.39, 'ffe6bf', 9, 0.26);
-    box(0, 0.92, 0.15, 0.26, 0.085, 0.04, 'd45662');
-    place();
-    if (!endingShown && t > 2.46) {
-      endingShown = true;
-      finishCard();
-    }
   }
 }
 function fireworks() {
   if (!scene) return;
   const t = sceneT,
-    isWish = scene === 'wish',
-    start = isWish ? 2.77 : 0.2;
+    start = 2.77;
   if (t < start) return;
-  let n = floor((t - start) / (isWish ? 0.242 : 1.16));
-  if (n > spent && (!isWish || t < 11.8)) {
+  let n = floor((t - start) / 0.242);
+  if (n > spent && t < 11.8) {
     spent = n;
-    let x = W * (isWish ? 0.047 + 0.91 * ((n * 0.618 + 0.18) % 1) : n % 2 ? 0.14 : 0.86),
-      y = H * (isWish ? 0.07 + 0.52 * random() : 0.045 + 0.1 * random());
+    let x = W * (0.047 + 0.91 * ((n * 0.618 + 0.18) % 1)),
+      y = H * (0.07 + 0.52 * random());
     let col = pick(['#ffc469', '#faa8cb', '#a6e6ff', '#f0bcff', '#ffd887', '#ff796a']);
     let arr = [],
-      r = H * (0.125 + random() * 0.22) * (isWish ? 1.18 : 0.44);
+      r = H * (0.125 + random() * 0.22) * 1.18;
     for (let j = 0; j < 102; j++) {
       let a = j * 2.399,
         sz = r * sqrt(random());
       arr.push([cos(a) * sz, sin(a) * sz, 1.04 + random() * 0.71]);
     }
     bursts.push({ x, y, t, col, arr, pop: false });
-    if (isWish && n % 3 === 0) tone(490, 0.49, 0.025, 0, 'sine', 1140);
+    if (n % 3 === 0) tone(490, 0.49, 0.025, 0, 'sine', 1140);
   }
   ink.save();
   ink.globalCompositeOperation = 'lighter';
@@ -235,10 +190,8 @@ function fireworks() {
     }
     if (!b.pop) {
       b.pop = true;
-      if (isWish) {
-        tone(82, 0.64, 0.104, 0, 'sine', 37);
-        rustle(640, 0.59, 0.22);
-      }
+      tone(82, 0.64, 0.104, 0, 'sine', 37);
+      rustle(640, 0.59, 0.22);
     }
     ink.globalAlpha = max(0, 1 - u * 1.8);
     glow(ink, x, y, H * 0.35, col, 0.38);

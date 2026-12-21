@@ -1,30 +1,25 @@
-// EDIT THIS FILE. Keep the quotes, commas and brackets. Refresh the page after saving.
-// Links can be individual public Google Drive file links, site-relative paths, or raw HTTPS URLs.
-// For reliable Drive playback use the included importer before uploading to GitHub Pages.
+// Edit the birthday name in pic/name.js. This file controls paintings, music players and the menu.
+// For a Drive link, use an individual file link. Local paths work best on GitHub Pages.
 window.BIRTHDAY = {
-  name: "Nainsi",              // The birthday greeting and bouquet recipient
-  from: "Shivshant",          // The second character in the closing scene
-  message: "Of all the places we could be, I’m glad we ended up here.",
-  photoFolder: "",            // Optional Drive FOLDER link for import_drive.py
-  songFolder: "",             // Optional Drive FOLDER link for import_drive.py
-  photos: [                   // 10 individual FILE links. Empty = an original sample painting.
-    "", // 01
-    "", // 02
-    "", // 03
-    "", // 04
-    "", // 05
-    "", // 06
-    "", // 07
-    "", // 08
-    "", // 09
-    ""  // 10
+  name: "Birthday Star", // Only used if pic/name.js is missing.
+  photos: [
+    "", // Frame 1 uses a sample. Set this to "pic/01.jpg" after uploading a real photo.
+    "pic/image (2).png",
+    "pic/image (3).png",
+    "pic/image (4).png",
+    "pic/image (5).png",
+    "pic/image (6).png",
+    "pic/image (7).png",
+    "pic/image (8).png",
+    "pic/image (9).png",
+    "pic/image (10).png"
   ],
-  songs: [                    // Paste a song FILE link between the quotes after src
-    { title: "Apricot Sky",  src: "" }, // 1
-    { title: "Side by Side", src: "" }, // 2
-    { title: "Blue Hour",    src: "" }, // 3
-    { title: "Little Steps", src: "" }, // 4
-    { title: "Last Tram",    src: "" }  // 5
+  songs: [
+    { title: "Song 2", src: "song/song2.mp3" },
+    { title: "Song 3", src: "song/song3.mp3" },
+    { title: "Song 3 (alternate)", src: "song/song_3.mp3" },
+    { title: "Song 4", src: "song/song4.mp3" },
+    { title: "Song 20", src: "song/song20.mp3" }
   ],
   // Each entry has a label, a price in rupees, and a model (cake, toast, drink, bowl or pizza).
   menu: [

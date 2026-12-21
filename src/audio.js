@@ -10,7 +10,8 @@ let ac,
   startedAudio = false,
   current = -1,
   suspended = false;
-let stageIndex = 0;
+let stageIndex = 0,
+  skippedTracks = 0;
 const dj = new Audio(),
   song = new Audio();
 dj.preload = 'none';
@@ -58,6 +59,16 @@ function initAudio() {
   } catch (e) {
     ac = null;
   }
+  dj.addEventListener('playing', () => {
+    skippedTracks = 0;
+  });
+  dj.addEventListener('error', () => {
+    // An unsupported container must not silence the rest of the set.
+    if (dj.loop || !stageTracks.length || !startedAudio) return;
+    skippedTracks++;
+    stageIndex = (stageIndex + 1) % stageTracks.length;
+    startDJ();
+  });
   dj.addEventListener('ended', () => {
     stageIndex = stageTracks.length ? (stageIndex + 1) % stageTracks.length : 0;
     startDJ();
@@ -67,13 +78,13 @@ function initAudio() {
   startDJ();
 }
 function startDJ() {
-  dj.loop = !stageTracks.length;
+  dj.loop = !stageTracks.length || skippedTracks >= stageTracks.length;
   dj.src = dj.loop ? studioTune(5) : asset(stageTracks[stageIndex]);
   if (!ac) {
     dj.volume = 0;
     dj.muted = muted;
   }
-  dj.play().catch(() => {});
+  if (!suspended && (playing || selecting)) dj.play().catch(() => {});
 }
 function updateAudio(dt) {
   const d = hypot(player.x, player.z + 32),

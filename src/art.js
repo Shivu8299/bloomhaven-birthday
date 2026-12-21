@@ -1,7 +1,6 @@
 'use strict';
 const CFG = window.BIRTHDAY,
-  story = CFG.name.trim() || 'Nainsi',
-  sender = CFG.from.trim() || 'Shivshant';
+  story = String(CFG.name || '').trim() || 'Birthday Star';
 const names = [
   'Memory Museum',
   'Vinyl Library',
@@ -184,6 +183,8 @@ function getPainting(i) {
   if (src) {
     let image = new Image();
     image.crossOrigin = 'anonymous';
+    image.decoding = 'async';
+    image.fetchPriority = 'low';
     image.onload = () => {
       let c = art.cv.getContext('2d'),
         s = 512 / max(image.width, image.height);
@@ -198,6 +199,7 @@ function getPainting(i) {
       );
       art.dirty = true;
       art.loaded = true;
+      art.refreshView?.();
     };
     image.onerror = () => {
       art.failed = true;

@@ -71,7 +71,6 @@ function closePanel() {
   opened = '';
   $('modal').hidden = true;
   $body.replaceChildren();
-  $('modal').classList.remove('ending');
   paused = false;
   releaseControls();
 }
@@ -96,7 +95,7 @@ function showHelp() {
     'How to play',
     '<p><b>On your phone</b> · Turn sideways. Use the left stick to walk. A full push runs. Swipe right to look right and up to look up. Tap the round camera button to center the view.</p>' +
       '<p><b>On a computer</b> · Move with WASD, drag to look or use the arrow keys. Press E to interact, Shift to run, Space to jump, R to center and M for the map.</p>' +
-      '<p>Tap the map to travel. Pause to adjust camera sensitivity. Make a wish at the fountain and wrap a bouquet to finish your evening.</p>',
+      '<p>Tap the map to travel. Pause to adjust camera sensitivity. Make a wish at the fountain and carry your bouquet around the city.</p>',
   );
   action('Got it', closePanel, 'primary', row());
 }
@@ -107,7 +106,7 @@ function showPause() {
     'pause',
     'Bloomhaven',
     'Take a moment',
-    '<p>Visit the places in any order. The flower shop has the ending.</p><div class="grid" id="pauseMenu"></div>',
+    '<p>Visit the places in any order. Build a bouquet at Fleur &amp; Stem and take it with you.</p><div class="grid" id="pauseMenu"></div>',
   );
   let e = $('pauseMenu');
   action('City map', showMap, 'choice', e);
@@ -134,7 +133,7 @@ function showPause() {
       dancing = false;
       seat = entry = null;
       done.clear();
-      chosen = [];
+      heldFlowers = [];
       stopSong();
       dj.pause();
       ac?.suspend();
@@ -288,6 +287,11 @@ function showImage(i) {
   v.getContext('2d').drawImage(t.cv, 0, 0);
   v.className = 'picture';
   $('artwork').append(v);
+  if (t.refreshView) t.refreshView();
+  t.refreshView = () => {
+    if (v.isConnected) v.getContext('2d').drawImage(t.cv, 0, 0);
+    t.refreshView = null;
+  };
   if (t.failed)
     $('artwork').insertAdjacentHTML(
       'beforeend',
@@ -439,7 +443,10 @@ function order(name, model) {
   }
   deliver();
 }
+// The picker edits a draft. Closing it never changes the bouquet in your hand.
+let heldFlowers = [];
 function bouquet(id = -1) {
+  let chosen = heldFlowers.slice();
   if (id !== -1 && !chosen.includes(id) && chosen.length < 5) chosen.push(id);
   openPanel(
     'bouquet',
@@ -459,7 +466,20 @@ function bouquet(id = -1) {
       $('choices'),
     ),
   );
-  let finish = action('Wrap bouquet & finish', () => startScene('ending'), 'primary', row());
+  const wrapButton = action(
+    heldFlowers.length ? 'Rewrap bouquet' : 'Wrap bouquet',
+    () => {
+      if (chosen.length < 3 || chosen.length > 5) return;
+      heldFlowers = chosen.slice();
+      mark(3);
+      closePanel();
+      chime();
+      hud();
+      toast('Bouquet in hand · Keep exploring', 2100);
+    },
+    'primary',
+    row(),
+  );
   function update() {
     buttons.forEach((b, i) => {
       let v = chosen.includes(i);
@@ -467,33 +487,10 @@ function bouquet(id = -1) {
       b.setAttribute('aria-pressed', String(v));
       b.disabled = !v && chosen.length === 5;
     });
-    $('count').textContent =
-      chosen.length + ' of 5 selected. Choose 3 to 5 flower types. Wrapping starts the final scene.';
-    finish.disabled = chosen.length < 3;
+    $('count').textContent = chosen.length + ' of 5 selected · Pick 3 to 5 flowers to carry with you.';
+    wrapButton.disabled = chosen.length < 3;
   }
   update();
-}
-function finishCard() {
-  $('modal').classList.add('ending');
-  openPanel(
-    'finish',
-    'Under the cherry trees',
-    sender + ' & ' + story,
-    '<p>' + html(CFG.message) + '</p>',
-    'finish',
-    false,
-  );
-  let e = row();
-  action('Keep exploring', stopScene, 'secondary', e);
-  action(
-    'Replay ending',
-    () => {
-      stopScene();
-      startScene('ending');
-    },
-    'primary',
-    e,
-  );
 }
 function getInteraction() {
   let x = player.x,
@@ -506,7 +503,7 @@ function getInteraction() {
         dancing = false;
       },
     ];
-  if (hypot(x, z) < 5.76) return ['Make a wish', () => startScene('wish')];
+  if (hypot(x, z) < 5.76) return ['Make a wish', startWish];
   if (dist(x, z, 0, -32) < 11.8 && z > -31.4)
     return [
       'Dance with the DJ',
@@ -536,7 +533,12 @@ function getInteraction() {
       return [(current === d.i ? 'Stop · ' : 'Play · ') + CFG.songs[d.i].title, () => playSong(d.i)];
     if (d?.type === 'flower') return ['Pick ' + flowerList[d.i][0], () => bouquet(d.i)];
     return [
-      ['Browse paintings', 'Choose a record', 'See the menu', 'Make a bouquet'][room],
+      [
+        'Browse paintings',
+        'Choose a record',
+        'See the menu',
+        heldFlowers.length ? 'Change bouquet' : 'Make a bouquet',
+      ][room],
       [() => showImage(0), showRecords, cafe, () => bouquet()][room],
     ];
   }
@@ -577,10 +579,16 @@ function hud() {
           '10 framed memories',
           '5 listening stations',
           'Choose a dish from the menu',
-          'Wrap a bouquet for the finale',
+          heldFlowers.length ? 'Your bouquet is ready' : 'Pick flowers for your bouquet',
         ][room];
-  if (s === 'Afterglow Plaza') guide = 'Dance near the stage';
-  if (done.has(3) && room === -1) guide = done.size + ' of 6 memories';
+  if (done.has(3) && room === -1 && done.has(4)) guide = done.size + ' of 6 memories';
+  if (s === 'Afterglow Plaza') {
+    const trackLabel = dj.loop
+      ? 'Instrumental'
+      : 'DJ track ' + (stageIndex + 1) + ' / ' + stageTracks.length;
+    guide =
+      !dj.paused && dj.readyState >= 2 ? trackLabel + ' · Dance near the stage' : 'Dance near the stage';
+  }
   if ($('guide').textContent !== guide) $('guide').textContent = guide;
   focusAction = entry ? null : getInteraction();
   $('use').hidden = !focusAction;
@@ -753,7 +761,7 @@ function listen() {
   $('skip').onclick = stopScene;
   $('dismiss').onclick = closePanel;
   $('modal').onclick = (e) => {
-    if (e.target === $('modal') && opened !== 'finish') closePanel();
+    if (e.target === $('modal')) closePanel();
   };
 }
 async function fullscreen() {

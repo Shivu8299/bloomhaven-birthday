@@ -273,54 +273,45 @@
       <div class="tag">✿ &nbsp; Bloomhaven studio</div>
       <h1>Make the evening yours</h1>
       <p>
-        Make your own copy of <a href="./">the game</a>. Your files stay in this browser. Preview your changes
-        and save a ZIP before leaving. This page cannot change the live game.
+        Make your own copy of <a href="./">the game</a>. Your files stay in this browser. Preview your
+        changes and save a ZIP before leaving. This page cannot change the live game.
       </p>
       <section>
-        <div class="two">
-          <label>Birthday name<input id="name" maxlength="32" required /></label
-          ><label>From<input id="from" maxlength="36" required /></label>
-        </div>
-        <label>Message after the bouquet<textarea id="msg" rows="2" maxlength="200"></textarea></label>
+        <label>Birthday name<input id="name" maxlength="32" required /></label>
       </section>
       <section>
         <h2>Memory Museum</h2>
         <p>
           Select up to ten photos. On Android, choose Drive in the file picker if available. A chosen file
-          takes priority over a pasted link. Empty frames keep the sample artwork.
+          takes priority over a pasted link. Leave a slot empty to keep its current image.
         </p>
         <div id="photos"></div>
       </section>
       <section>
         <h2>Vinyl Library</h2>
-        <p>Give each turntable a song title. Choose MP3 files for the widest support.</p>
+        <p>
+          Give each turntable a song title. Choose MP3 files for the widest support. Empty slots keep their
+          current music.
+        </p>
         <div id="tracks"></div>
       </section>
       <section>
         <h2>Afterglow DJ</h2>
-        <p>The game includes a fixed dance track. The settings above have no effect on the stage playlist.</p>
-        <details>
-          <summary>Set a custom DJ playlist for your copy</summary>
-          <p>
-            To use a different fixed set, choose the audio files together from your phone or your signed-in
-            Drive picker. This replaces the stage set only in your exported game. Use audio files, in filename
-            order. Leave this empty to keep the original stage music.
-          </p>
-          <input
-            type="file"
-            accept=".mp3,.m4a,.ogg,.wav,.flac,audio/*"
-            id="dj"
-            multiple
-            aria-label="Fixed DJ file selection"
-          />
-        </details>
+        <p>
+          The seven fixed DJ tracks stay with the game. Changing your five library songs leaves the stage
+          playlist alone.
+        </p>
+        <p>
+          Preview streams the current media. The ZIP includes the selected files and unchanged tracks. Allow
+          about 110 MB for a full download.
+        </p>
       </section>
       <section>
         <h2>Using Google Drive</h2>
         <p>
-          For a private folder, pick the individual files on your device. Pasted file links depend on the host
-          allowing browser access. A blocked link falls back to a sample. The exported game and its files can
-          be viewed by visitors if you publish it publicly.
+          For a private folder, pick the individual files on your device. Pasted file links depend on the
+          host allowing browser access. A blocked link falls back to a sample. The exported game and its
+          files can be viewed by visitors if you publish it publicly.
         </p>
         <p>
           Only use songs and pictures you can share. File links load from their hosts when you preview. For
@@ -338,14 +329,13 @@
       <iframe id="demo" title="Game preview" allow="autoplay; fullscreen"></iframe
       ><button id="exit">Close preview</button>
     </div>
-    <script src="config.js"></script>
-    <script src="stage.js"></script>
+    <script src="config.js?v=carry1"></script>
+    <script src="pic/name.js?v=carry1"></script>
+    <script src="stage.js?v=carry1"></script>
     <script>
       const $ = (id) => document.getElementById(id),
         cfg = window.BIRTHDAY;
       $('name').value = cfg.name;
-      $('from').value = cfg.from;
-      $('msg').value = cfg.message;
       for (let photos of [true, false])
         for (let i = 0; i < (photos ? 10 : 5); i++) {
           let parent = photos ? $('photos') : $('tracks'),
@@ -358,7 +348,9 @@
             '<span>' +
             String(i + 1).padStart(2, '0') +
             '</span>' +
-            (photos ? '' : '<input aria-label="Song title ' + (i + 1) + '" id="t' + i + '" maxlength="38">') +
+            (photos
+              ? ''
+              : '<input aria-label="Song title ' + (i + 1) + '" id="t' + i + '" maxlength="38">') +
             '<input type="file" accept="' +
             accept +
             '" id="' +
@@ -403,7 +395,7 @@
       // Load only the public, static source files. No form data is sent.
       async function loadGame() {
         const source = { '.nojekyll': new Uint8Array() };
-        const required = [...paths, ...window.STAGE_FILES.filter((p) => /^media\/dj\/[\w .-]+$/i.test(p))];
+        const required = paths;
         await Promise.all(
           required.map(async (path) => {
             const result = await fetch(path, { cache: 'no-cache' });
@@ -476,16 +468,15 @@
         const files = { ...base },
           out = JSON.parse(JSON.stringify(cfg));
         out.name = $('name').value.trim() || cfg.name;
-        out.from = $('from').value.trim() || cfg.from;
-        out.message = $('msg').value.trim();
-        out.photoFolder = out.songFolder = '';
         const put = async (file, dir, i, photo) => {
           if (file.size > 24 * 1024 * 1024)
             throw Error('Choose a smaller file than ' + file.name + ' for a browser upload.');
           const ext = file.name.split('.').pop().toLowerCase();
-          if (!(photo ? ['jpg', 'jpeg', 'png', 'webp'] : ['mp3', 'ogg', 'm4a', 'wav', 'flac']).includes(ext))
+          if (
+            !(photo ? ['jpg', 'jpeg', 'png', 'webp'] : ['mp3', 'ogg', 'm4a', 'wav', 'flac']).includes(ext)
+          )
             throw Error('Unsupported file. Choose JPG, PNG, WebP, MP3, WAV, FLAC, OGG or M4A.');
-          const path = 'media/' + dir + '/custom-' + String(i + 1).padStart(2, '0') + '.' + ext;
+          const path = dir + '/custom-' + String(i + 1).padStart(2, '0') + '.' + ext;
           files[path] = new Uint8Array(await file.arrayBuffer());
           return path;
         };
@@ -493,25 +484,41 @@
           for (let i = 0; i < (photo ? 10 : 5); i++) {
             let id = (photo ? 'p' : 's') + i,
               f = $(id + 'f').files[0];
-            let src = f ? await put(f, photo ? 'photos' : 'songs', i, photo) : direct($(id + 'u').value);
+            let src = f
+              ? await put(f, photo ? 'pic' : 'song', i, photo)
+              : direct($(id + 'u').value) || (photo ? cfg.photos[i] : cfg.songs[i].src);
             if (photo) out.photos[i] = src;
             else out.songs[i] = { title: $('t' + i).value.trim() || cfg.songs[i].title, src };
           }
-        files['config.js'] = enc(
-          '// Birthday details, ten photo links, five songs and the café menu. Edit the quoted values.\nwindow.BIRTHDAY = ' +
-            JSON.stringify(out, null, 2) +
+        files['pic/name.js'] = enc(
+          '// Edit the name in quotes and save.\nwindow.BIRTHDAY.name = ' +
+            JSON.stringify(out.name) +
             ';\n',
         );
-        const dj = Array.from($('dj').files).sort((a, b) =>
-          a.name.localeCompare(b.name, undefined, { numeric: true }),
+        files['config.js'] = enc(
+          '// Set the birthday name in pic/name.js. Edit the pictures, five songs and menu here.\nwindow.BIRTHDAY = ' +
+            JSON.stringify({ ...out, name: 'Birthday Star' }, null, 2) +
+            ';\n',
         );
-        if (dj.length) {
-          for (let path of Object.keys(files)) if (path.startsWith('media/dj/')) delete files[path];
-          let list = [];
-          for (let i = 0; i < dj.length; i++) list.push(await put(dj[i], 'dj', i, false));
-          files['stage.js'] = enc('window.STAGE_FILES = ' + JSON.stringify(list, null, 2) + ';\n');
-        }
         return { files, out };
+      }
+
+      // The preview streams assets relative to this page. Only the offline ZIP needs full copies.
+      async function includeMedia(files, out) {
+        const paths = [
+          ...new Set([...out.photos, ...out.songs.map((s) => s.src), ...window.STAGE_FILES]),
+        ].filter((path) => path && !files[path] && /^(pic|song|dj)\/[^/]+$/i.test(path));
+        let completed = 0;
+        async function next() {
+          while (paths.length) {
+            const path = paths.shift();
+            const res = await fetch(path);
+            if (!res.ok) throw Error('File unavailable: ' + path);
+            files[path] = new Uint8Array(await res.arrayBuffer());
+            $('status').textContent = 'Packing media · ' + ++completed + ' files';
+          }
+        }
+        await Promise.all([next(), next()]);
       }
       const type = {
         js: 'text/javascript',
@@ -520,6 +527,7 @@
         jpeg: 'image/jpeg',
         webp: 'image/webp',
         woff2: 'font/woff2',
+        mp4: 'video/mp4',
         mp3: 'audio/mpeg',
         wav: 'audio/wav',
         m4a: 'audio/mp4',
@@ -543,6 +551,7 @@
           );
         src = src.replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>');
         src = src.replace(/<script src="([^"]+)"[^>]*>/g, (a, file) => {
+          file = file.split('?')[0];
           let js = dec(files[file]);
           if (file === 'config.js') js += '\nwindow.BLOB_FILES=' + JSON.stringify(urls) + ';';
           return '<script src="' + link(js, 'text/javascript') + '">';
@@ -556,6 +565,7 @@
         try {
           const { files, out } = await collect();
           if (save) {
+            await includeMedia(files, out);
             const archive = gameZip(files),
               link = document.createElement('a');
             link.href = URL.createObjectURL(archive);
