@@ -24,7 +24,7 @@ Tap **City map** to travel to any stop. Walk through the doors or use the gold *
 
 ## Personalize a copy
 
-[Open Bloomhaven Studio](https://shivu8299.github.io/bloomhaven-birthday/studio.html) to customize a copy on a phone. Fill in the name and message, choose your files, then select **Play preview**. Use **Close preview → Save GitHub ZIP** to download the game with your edits. Extract the ZIP before uploading the files. The editor keeps selections on your device. It cannot publish or change this site.
+[Open Bloomhaven Studio](https://shivu8299.github.io/bloomhaven-birthday/studio.html) to customize a copy on a phone. Fill in the birthday name, choose your files, then select **Play preview**. Use **Close preview → Save GitHub ZIP** to download the game with your edits. Extract the ZIP before uploading the files. The editor keeps selections on your device. It cannot publish or change this site.
 
 ### Change the birthday name
 
